@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Морской бой | Tactical Battleship</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Top Header Navigation -->
+  <header>
+    <div class="logo-area">
+      <span class="logo-icon">⚓</span>
+      <div>
+        <h1>Морской бой</h1>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <select id="diff-select" title="Сложность искусственного интеллекта">
+        <option value="hard" selected>ИИ: Адмирал (Сложный)</option>
+        <option value="normal">ИИ: Курсант (Обычный)</option>
+      </select>
+
+      <select id="fleet-select" title="Состав флота">
+        <option value="default" selected>Флот: 4 корабля (1x4, 1x3, 1x2, 1x1)</option>
+        <option value="classic">Флот: 10 кораблей (Классика)</option>
+      </select>
+
+      <button id="btn-sound" class="btn-secondary" title="Включить/выключить звук">🔊 Звук: Вкл</button>
+      <button id="btn-rules" class="btn-secondary" title="Правила игры">❓ Правила</button>
+    </div>
+  </header>
+
+  <!-- Status / Turn Banner -->
+  <div class="status-bar">
+    <div id="turn-indicator" class="turn-badge setup">Фаза расстановки</div>
+    <div id="status-message" class="status-message">Расставьте свои корабли на левом поле или используйте случайную расстановку.</div>
+  </div>
+
+  <!-- Main Game Boards -->
+  <main class="battle-container">
+    <!-- Player Board Column -->
+    <div class="board-wrapper">
+      <div class="board-title-area">
+        <span class="board-title">🛡️ Ваш флот</span>
+        <span class="board-subtitle">Сетка A–J / 1–10</span>
+      </div>
+      <div id="player-board" class="grid-10x10"></div>
+    </div>
+
+    <!-- Enemy Board Column -->
+    <div class="board-wrapper">
+      <div class="board-title-area">
+        <span class="board-title">🎯 Флот противника</span>
+        <span class="board-subtitle">Сетка A–J / 1–10</span>
+      </div>
+      <div id="enemy-board" class="grid-10x10 disabled"></div>
+    </div>
+  </main>
+
+  <!-- Setup Controls & Ship Dock (Visible during placement) -->
+  <section id="setup-controls" class="setup-panel">
+    <div class="setup-header">
+      <span class="setup-title">📦 Ангар кораблей (выберите корабль для размещения):</span>
+      <div class="setup-actions">
+        <div class="rotate-box">
+          <span id="rotate-indicator" class="rotate-indicator">Горизонтально [ — ]</span>
+          <button id="btn-rotate" class="btn-secondary" title="Повернуть корабль (Клавиша R или правый клик)">🔄 Повернуть [R]</button>
+        </div>
+        <button id="btn-auto" class="btn-secondary">🎲 Случайная расстановка</button>
+        <button id="btn-clear" class="btn-secondary">🗑️ Очистить</button>
+        <button id="btn-start" class="btn-primary" disabled>⚔️ В бой!</button>
+      </div>
+    </div>
+    <div id="ships-dock" class="ships-dock"></div>
+  </section>
+
+  <!-- Battle Status Panel & Terminal Log (Visible during battle) -->
+  <section id="battle-status-panel" class="battle-info-container hidden">
+    <!-- Player fleet status -->
+    <div class="status-card-box">
+      <div class="status-box-title">
+        <span>Ваши корабли</span>
+        <span>🛡️</span>
+      </div>
+      <div id="player-fleet-status" class="fleet-status-list"></div>
+    </div>
+
+    <!-- Battle Log Terminal -->
+    <div class="log-box">
+      <div class="status-box-title">
+        <span>Журнал боевых действий</span>
+        <span>📟</span>
+      </div>
+      <div id="battle-log" class="log-content"></div>
+    </div>
+
+    <!-- Enemy fleet status -->
+    <div class="status-card-box">
+      <div class="status-box-title">
+        <span>Корабли противника</span>
+        <span>🎯</span>
+      </div>
+      <div id="enemy-fleet-status" class="fleet-status-list"></div>
+    </div>
+  </section>
+
+  <!-- Game Over Modal Dialog -->
+  <div id="game-over-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2 id="modal-title" class="modal-title">🏆 ПОБЕДА!</h2>
+      <p id="modal-subtitle" class="modal-subtitle">Все корабли противника уничтожены!</p>
+      
+      <div id="modal-stats" class="modal-stats"></div>
+
+      <button id="btn-restart" class="btn-primary">🔄 Играть снова</button>
+    </div>
+  </div>
+
+  <!-- Rules Modal Dialog -->
+  <div id="rules-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2 class="modal-title" style="color: var(--primary);">📜 Правила игры</h2>
+      <div class="rules-content">
+        <h3>1. Координаты и флот</h3>
+        <p>Игровое поле 10×10. Столбцы обозначаются английскими буквами <b>A, B, C, D, E, F, G, H, I, J</b>, а строки — цифрами <b>1–10</b>.</p>
+        <p>По умолчанию флот состоит из 4 кораблей:</p>
+        <ul>
+          <li><b>1x4</b> — Линкор (4 палубы)</li>
+          <li><b>1x3</b> — Крейсер (3 палубы)</li>
+          <li><b>1x2</b> — Эсминец (2 палубы)</li>
+          <li><b>1x1</b> — Торпедный катер (1 палуба)</li>
+        </ul>
+
+        <h3>2. Дистанция между кораблями</h3>
+        <p>Корабли <b>не могут касаться</b> друг друга ни сторонами, ни углами (между любыми двумя кораблями обязателен зазор минимум в 1 клетку воды).</p>
+
+        <h3>3. Правила стрельбы</h3>
+        <ul>
+          <li>Игроки ходят по очереди.</li>
+          <li>При попадании («Ранил» или «Убил») стреляющий получает <b>дополнительный выстрел</b>.</li>
+          <li>Когда корабль полностью потоплен, клетки вокруг него <b>автоматически отмечаются промахами</b> (ореол воды), экономя ваши ходы.</li>
+        </ul>
+
+        <h3>4. Управление</h3>
+        <ul>
+          <li><b>Клик / Перетаскивание</b>: размещение корабля из ангара.</li>
+          <li><b>Клавиша R</b> или <b>Правый клик</b>: поворот корабля (горизонтально / вертикально).</li>
+          <li><b>Клик по размещенному кораблю</b>: вернуть его в ангар для изменения позиции.</li>
+        </ul>
+      </div>
+      <button id="btn-close-rules" class="btn-secondary" style="width: 100%;">Понятно</button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/board.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
